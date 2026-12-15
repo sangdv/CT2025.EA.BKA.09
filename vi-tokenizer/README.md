@@ -3,6 +3,8 @@
 Mã nguồn huấn luyện tokenizer cho tiếng Việt, đi kèm bộ pretrained tokenizer.
 Sản phẩm của Công việc 3.1, Nội dung 3, đề tài CT2025.EA.BKA.09.
 
+Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/vi-tokenizer>
+
 ## Bộ pretrained tokenizer (phát hành 260615_3)
 
 | Tệp | Mô tả |
@@ -53,7 +55,15 @@ Bản phát hành được huấn luyện trên khoảng 104 GB văn bản tiế
 Dữ liệu thô không kèm trong kho mã; tải từ nguồn gốc theo điều khoản của từng nguồn.
 Tokenizer ghép chứa nguyên từ vựng LLaMA-2 nên khi phân phối cần tuân theo giấy phép Llama 2 Community License.
 
-## Mô-đun
+## Kiến trúc mã nguồn
+
+```text
+dữ liệu thô ─> clean ─> dedup ─> export ─> train ─> merge ─> evaluate
+              cleaners  dedup    corpus    train    merge    evaluate
+              textnorm, corpus
+```
+
+Mỗi bước là một lệnh con của `vitok/cli.py`, đọc tệp của bước trước và ghi tệp cho bước sau nên có thể chạy lại từng bước.
 
 | Mô-đun | Chức năng |
 |---|---|
@@ -65,3 +75,11 @@ Tokenizer ghép chứa nguyên từ vựng LLaMA-2 nên khi phân phối cần t
 | `vitok/merge.py` | Ghép từ vựng vào tokenizer mô hình nền, xuất dạng SP và HF |
 | `vitok/evaluate.py` | Các chỉ số đánh giá tokenizer |
 | `vitok/cli.py` | Giao diện dòng lệnh |
+| `configs/vietnamese_sp_260615_3.json` | Cấu hình huấn luyện của bản phát hành |
+| `scripts/run_pipeline.sh` | Chạy toàn bộ quy trình |
+
+## Kiểm thử và đánh giá
+
+`tests/test_vitok.py` có 8 ca: chuẩn hoá NFC, dấu câu, làm sạch theo nguồn, khử trùng lặp, tính lặp lại của huấn luyện, tokenizer phát hành, tái lập bước ghép và giải mã không mất mát. Ca tái lập bước ghép cần `tokenizer.model` của LLaMA-2; không có tệp này thì kết quả là 7 đạt, 1 bỏ qua.
+
+Lệnh `evaluate` tính số token trên một từ, số ký tự trên một token, tỉ lệ âm tiết được mã hoá bằng một token, tỉ lệ token byte, số UNK, tỉ lệ giải mã đúng và độ nhạy với văn bản NFD.

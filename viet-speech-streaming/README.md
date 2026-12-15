@@ -7,10 +7,14 @@ VietSpeech cung cấp hai giao diện suy luận tiếng nói tiếng Việt the
 
 Hai dịch vụ ASR và TTS có đầu vào, đầu ra và phiên xử lý riêng. Luồng ASR nhận audio liên tục, cập nhật kết quả tạm thời và chốt văn bản theo khoảng lặng; luồng TTS nhận các mảnh văn bản, xác định ranh giới câu hoặc đoạn, sau đó tổng hợp và phát âm thanh theo thứ tự.
 
-## 1. Cấu trúc
+Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/viet-speech-streaming>
+
+Mô hình: dùng checkpoint của [`viet-asr`](../viet-asr/README.md) và [`viet-tts`](../viet-tts/README.md), hoặc các checkpoint mặc định ở mục 5.
+
+## 1. Kiến trúc mã nguồn
 
 ```text
-viet_speech_stream/
+viet-speech-streaming/
 ├── run_demo.py              Web demo cho ASR và TTS
 ├── run_asr.py               Tệp âm thanh → văn bản (streaming theo đoạn)
 ├── run_tts.py               Văn bản → WAV (tổng hợp từng đoạn)
@@ -43,6 +47,12 @@ python check_setup.py
 ```
 
 `setup.sh` tự tải các phiên bản mã nguồn phụ thuộc được cố định tại `SOURCE_VERSIONS.md`, không yêu cầu thao tác thủ công. Nếu chỉ chạy ASR, dùng `bash setup.sh --asr-only`. Nếu chỉ chạy TTS, dùng `bash setup.sh --tts-only`. Có thể dùng mã nguồn đã có bằng biến `VIETASR_ROOT`, `ZIPVOICE_ROOT`, `ICEFALL_DIR`.
+
+Để dùng mã ASR có sẵn trong kho này thay vì tải VietASR, đặt biến trước khi chạy `setup.sh` và các lệnh ở mục 3, 4:
+
+```bash
+export VIETASR_ROOT="$PWD/../viet-asr"
+```
 
 Tải checkpoint TTS chỉ cần làm một lần. Nếu đã có checkpoint VietTTS, có thể chỉ định thư mục mô hình bằng `--tts-dir` và bỏ qua bước tải checkpoint.
 
@@ -138,4 +148,4 @@ python -m pytest -q
 python -m compileall -q viet_speech run_demo.py run_asr.py run_tts.py
 ```
 
-Bộ kiểm thử sử dụng các mô hình thay thế (mock) để kiểm tra giao thức HTTP/WebSocket, định dạng PCM, phân đoạn văn bản, thứ tự âm thanh và cơ chế khởi tạo dịch vụ. Kiểm thử suy luận với checkpoint thực tế được thực hiện trong môi trường có cài đặt các mô hình tương ứng.
+Bộ kiểm thử gồm 18 ca, đều đạt trên CPU. Bộ này sử dụng các mô hình thay thế (mock) để kiểm tra giao thức HTTP/WebSocket, định dạng PCM, phân đoạn văn bản, thứ tự âm thanh và cơ chế khởi tạo dịch vụ. Kiểm thử suy luận với checkpoint thực tế được thực hiện trong môi trường có cài đặt các mô hình tương ứng.

@@ -4,6 +4,10 @@
 
 VietTTS là bộ mã nguồn huấn luyện và đánh giá mô hình tổng hợp tiếng nói tiếng Việt. Hệ thống triển khai quy trình xử lý dữ liệu âm thanh–văn bản, chuẩn bị đặc trưng, fine-tuning, quản lý checkpoint và tổng hợp tiếng nói kiểm tra. Kiến trúc mô hình sử dụng **ZipVoice** với bộ mã hóa văn bản eSpeak tiếng Việt và đặc trưng âm học Vocos.
 
+Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/viet-tts>
+
+Checkpoint đã tinh chỉnh: [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases), thẻ dự kiến `viet-tts-zipvoice` (**chưa tải lên**).
+
 ## 1. Kiến trúc và quy trình xử lý
 
 ```text
@@ -45,7 +49,7 @@ Dữ liệu âm thanh + transcript tiếng Việt
 ## 2. Cấu trúc mã nguồn
 
 ```text
-viettts_training/
+viet-tts/
 ├── README.md                  Hướng dẫn kỹ thuật
 ├── QUICKSTART.md              Các lệnh chạy cơ bản
 ├── requirements.txt           Phụ thuộc Python
@@ -64,6 +68,19 @@ viettts_training/
 ├── tests/                     Unit tests
 └── examples/                  Ví dụ định dạng dữ liệu
 ```
+
+Trừ `pull_data.py`, các tệp lệnh ở thư mục gốc gọi module tương ứng trong `viettts/`:
+
+| Module | Chức năng |
+|---|---|
+| `viettts/data.py` | Đọc OpenViSpeech hoặc TSV, lọc mẫu, đổi sang WAV 24 kHz, chia train và dev |
+| `viettts/prepare.py` | Tạo manifest, token eSpeak, đặc trưng Vocos; phát hiện TSV đã thay đổi |
+| `viettts/download_model.py`, `check_model.py` | Tải checkpoint khởi tạo, kiểm tra cấu hình và nạp trọng số |
+| `viettts/train.py` | Kiểm tra đầu vào, dựng và chạy lệnh tinh chỉnh ZipVoice |
+| `viettts/average.py` | Trung bình các checkpoint |
+| `viettts/eval.py` | Chọn checkpoint, sinh WAV và tệp JSON thông số |
+| `viettts/common.py` | Chuẩn hoá văn bản, đọc ghi TSV, môi trường ZipVoice |
+| `viettts/doctor.py` | Kiểm tra môi trường |
 
 ## 3. Cài đặt
 
@@ -231,7 +248,7 @@ bash -n run_viettts.sh
 python doctor.py
 ```
 
-Tập kiểm thử trong `tests/` kiểm tra các thao tác xử lý dữ liệu, phân chia tập, tạo câu lệnh huấn luyện, lựa chọn checkpoint và định dạng đầu ra.
+Bộ kiểm thử trong `tests/` gồm 17 ca, đều đạt và không cần GPU, kiểm tra các thao tác xử lý dữ liệu, phân chia tập, tạo câu lệnh huấn luyện, lựa chọn checkpoint và định dạng đầu ra. `eval_viettts.py` chỉ xác nhận WAV hợp lệ; chất lượng giọng cần đánh giá riêng, ví dụ MOS hoặc WER qua một mô hình ASR.
 
 ## 8. Công nghệ và tài liệu tham khảo
 
@@ -240,4 +257,4 @@ Tập kiểm thử trong `tests/` kiểm tra các thao tác xử lý dữ liệu
 - [ZipVoice-Vietnamese-2500h](https://huggingface.co/hynt/ZipVoice-Vietnamese-2500h): checkpoint khởi tạo tiếng Việt.
 - [Lhotse](https://github.com/lhotse-speech/lhotse): biểu diễn dữ liệu và xử lý đặc trưng âm thanh.
 
-Mã nguồn VietTTS được cung cấp theo giấy phép MIT (`LICENSE`). Thông tin các thành phần phụ thuộc được liệt kê trong `THIRD_PARTY_LICENSES.md`.
+Mã nguồn VietTTS được cung cấp theo giấy phép MIT (`LICENSE`). Checkpoint khởi tạo mặc định `hynt/ZipVoice-Vietnamese-2500h` dùng giấy phép CC-BY-NC-SA-4.0, áp dụng cả cho checkpoint tinh chỉnh từ nó: không dùng cho mục đích thương mại. Checkpoint phát hành của đề tài (`viet-tts-zipvoice`) được tinh chỉnh từ ZipVoice gốc của k2-fsa huấn luyện trên Emilia, vì vậy tuân theo điều khoản của mô hình đó và của dữ liệu OpenViSpeech. Thông tin các thành phần phụ thuộc được liệt kê trong `THIRD_PARTY_LICENSES.md`.

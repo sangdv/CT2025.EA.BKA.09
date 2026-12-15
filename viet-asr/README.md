@@ -12,6 +12,10 @@ Hai họ mô hình được hỗ trợ với cùng một quy trình chia dữ li
 
 Tập test: 2.000 câu (6,5 giờ), gồm 14 tập podcast không xuất hiện khi train.
 
+Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/viet-asr>
+
+Mô hình đã tinh chỉnh: [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases), thẻ dự kiến `viet-asr-zipformer` và `viet-asr-phowhisper` (**chưa tải lên**). Giải nén Zipformer vào `models/zipformer-vi/` (gồm `model.pt`, `bpe.model`, `tokens.txt`) để dùng ngay mã trong `infer/`.
+
 ## 1. Cài đặt
 
 ```bash
@@ -101,7 +105,24 @@ python infer/export_zipformer.py --exp-dir zipformer_recipe/exp_ft --epoch 4 --a
 python infer/app.py --zipformer models/zipformer-vi
 ```
 
-## 7. Cấu trúc mã nguồn
+## 7. Kiến trúc mã nguồn
+
+```text
+pull_data.py ─> prepare_data.py ─┬> zipformer_recipe/ ─> zipformer_to_results.py ─┐
+                                 └> whisper_finetune.py ─> whisper_eval.py ───────┴> rescore.py
+                                          asr_common.py: chuẩn hoá và chấm điểm dùng chung
+mô hình tốt nhất ─> infer/export_zipformer.py ─> infer/inference.py ─> transcribe.py, app.py
+```
+
+Hai họ mô hình dùng chung cách chia tập và cách chấm điểm nên kết quả so sánh được trực tiếp.
+
+Kiểm tra mã suy luận với checkpoint thật bằng `infer/test_inference.py` (cần GPU, dữ liệu và mô hình); kết quả WER, CER, RTF cho chế độ offline và streaming nằm trong `infer/README.md`, mục 7. Các hàm xử lý văn bản, chấm điểm và phân đoạn theo luồng có 17 ca kiểm thử đơn vị, chạy trên CPU, không cần dữ liệu và mô hình:
+
+```bash
+pip install pytest
+python -m pytest -q tests
+```
+
 
 | File | Nội dung |
 |---|---|
@@ -117,6 +138,7 @@ python infer/app.py --zipformer models/zipformer-vi
 | `zipformer_to_results.py` | Chuyển `recogs-*.txt` của icefall sang `results/*.hyp.tsv` |
 | `rescore.py` | Chấm lại và sinh `results/summary.md` |
 | `infer/` | Suy luận, streaming, demo Gradio (xem `infer/README.md`) |
+| `tests/` | Kiểm thử đơn vị |
 
 Thư mục sinh ra khi chạy (đã có trong `.gitignore`): `data/`, `splits/`, `pretrained/`, `exp/`,
 `zipformer_recipe/exp_*/`, `models/`, `results/`, `icefall/`.

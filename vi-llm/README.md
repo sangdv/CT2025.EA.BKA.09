@@ -3,6 +3,8 @@
 Mã nguồn huấn luyện, tinh chỉnh và căn chỉnh mô hình ngôn ngữ lớn, đi kèm bộ pretrained của mô hình.
 Sản phẩm của Công việc 3.1, Nội dung 3, đề tài CT2025.EA.BKA.09.
 
+Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/vi-llm>
+
 ## Quy trình
 
 | Giai đoạn | Lệnh | Cấu hình | Kết quả |
@@ -15,6 +17,30 @@ Sản phẩm của Công việc 3.1, Nội dung 3, đề tài CT2025.EA.BKA.09.
 
 Chạy nhiều GPU: `bash scripts/run_pt.sh`, `bash scripts/run_sft.sh`, `bash scripts/run_dpo.sh`.
 Ghi đè cấu hình: `python -m villm sft --config configs/sft_260628.yaml --set train.learning_rate=5e-5`.
+
+## Kiến trúc mã nguồn
+
+| Phần | Chức năng | Tệp |
+|---|---|---|
+| Giao diện | Các lệnh `pt`, `sft`, `dpo`, `merge`, `chat`, `ppl`, `mcq`, `mt2inst`, `clean` | `villm/cli.py` |
+| Huấn luyện | Đọc cấu hình YAML, chạy ba giai đoạn CPT, SFT, DPO | `villm/train.py` |
+| Dữ liệu | Ghép khối cho CPT, mã hoá hội thoại và che nhãn cho SFT, dữ liệu ưu tiên cho DPO | `villm/data.py` |
+| | Tạo, làm sạch và tách dữ liệu chỉ dẫn | `villm/instructions.py` |
+| | Mẫu hội thoại dùng chung cho huấn luyện và suy luận | `villm/prompts.py` |
+| Mô hình | Nạp tokenizer và mô hình, mở rộng từ vựng, gắn LoRA | `villm/modeling.py` |
+| | Gộp LoRA, nhúng và lớp đầu ra vào mô hình nền | `villm/merge.py` |
+| Sử dụng | Sinh câu trả lời | `villm/infer.py` |
+| | Perplexity, trắc nghiệm kiểu VMLU | `villm/evaluate.py` |
+| Cấu hình | Tham số từng giai đoạn, DeepSpeed ZeRO-2 | `configs/` |
+
+## Mô hình
+
+| Mô hình | Thẻ phát hành dự kiến | Trạng thái |
+|---|---|---|
+| Mô hình nền, sau CPT | `vi-llama2-7b-260615` | Chưa tải lên |
+| Mô hình chat, sau SFT | `vi-llama2-7b-chat-260628` | Chưa tải lên |
+
+Nơi phát hành: [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases). Mỗi mô hình khoảng 13,7 GB ở bfloat16. Lệnh `merge` chia trọng số thành các tệp tối đa 2 GB nên vừa giới hạn 2 GiB mỗi tệp của GitHub Releases. Tải toàn bộ tệp của một thẻ vào `checkpoints/<tên mô hình>/` trước khi dùng.
 
 ## Dữ liệu
 
