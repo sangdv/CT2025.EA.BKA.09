@@ -80,3 +80,7 @@ Mỗi bước là một lệnh con của `vitok/cli.py`, đọc tệp của bư�
 ## Đánh giá
 
 Lệnh `evaluate` tính số token trên một từ, số ký tự trên một token, tỉ lệ âm tiết được mã hoá bằng một token, tỉ lệ token byte, số UNK, tỉ lệ giải mã đúng và độ nhạy với văn bản NFD.
+
+## Giấy phép
+
+Mã nguồn phát hành theo **giấy phép MIT** (xem [`LICENSE`](LICENSE)). Giấy phép này không áp dụng cho tokenizer ghép trong `pretrained/vi_llama_260615_3/`, vốn tuân theo Llama 2 Community License.

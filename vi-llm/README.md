@@ -73,4 +73,4 @@ print(chat(model, tok, [{"role": "user", "content": "Giới thiệu về Đại 
 
 ## Giấy phép
 
-Mô hình chứa trọng số và từ vựng LLaMA-2 nên khi phân phối cần tuân theo Llama 2 Community License.
+Mã nguồn phát hành theo **giấy phép MIT** (xem [`LICENSE`](LICENSE)). Mô hình và tokenizer chứa trọng số, từ vựng LLaMA-2 nên không thuộc phạm vi MIT; khi phân phối cần tuân theo Llama 2 Community License.

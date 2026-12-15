@@ -66,7 +66,11 @@ Tải tệp `.zip`, giải nén rồi đặt vào thư mục nêu trong README c
 
 ## 5. Giấy phép
 
-`viet-asr`, `viet-tts` và `viet-speech-streaming` có tệp `LICENSE` riêng. Trọng số và dữ liệu bên thứ ba giữ giấy phép gốc, trong đó cần lưu ý:
+Toàn bộ mã nguồn do đề tài phát triển được phát hành theo **giấy phép MIT** (tệp [`LICENSE`](LICENSE) ở gốc kho và trong từng thành phần).
 
+Giấy phép MIT không áp dụng cho các phần sau, các phần này giữ giấy phép gốc:
+
+* Ba tệp trong `viet-asr/zipformer_recipe/` sửa từ icefall: Apache-2.0.
 * Mô hình và tokenizer dẫn xuất từ LLaMA-2 tuân theo Llama 2 Community License.
+* Trọng số tinh chỉnh từ PhoWhisper theo BSD-3-Clause; trọng số tinh chỉnh từ SeamlessM4T theo CC BY-NC 4.0, chỉ dùng cho mục đích phi thương mại.
 * Checkpoint `hynt/ZipVoice-Vietnamese-2500h` dùng giấy phép CC-BY-NC-SA-4.0: không dùng cho mục đích thương mại, sản phẩm dẫn xuất phải chia sẻ cùng giấy phép. Đây là checkpoint khởi tạo mặc định của `viet-tts`; checkpoint phát hành của đề tài được tinh chỉnh từ ZipVoice gốc của k2-fsa (huấn luyện trên Emilia), không phải từ checkpoint này.

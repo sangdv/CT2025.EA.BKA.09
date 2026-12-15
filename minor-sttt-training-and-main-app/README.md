@@ -115,6 +115,8 @@ Sau khi tải về, giải nén vào đúng thư mục hoặc khai báo biến m
 | PhoWhisper-small | Đang bổ sung | `whisper_train/outputs_phowhisper_small_vieth` | `VIETH_MODEL_PHOWHISPER_SMALL` |
 | SeamlessM4T-medium | `seamless-minor-sttt.zip` (2,85 GB) | `seamless_train/outputs_seamless_medium_vieth` | `VIETH_MODEL_SEAMLESS_MEDIUM` |
 
-SeamlessM4T theo giấy phép CC BY-NC 4.0: chỉ dùng cho mục đích phi thương mại.
-
 Kết quả là bản dịch máy, cần người kiểm tra trước khi sử dụng chính thức.
+
+## 8. Giấy phép
+
+Mã nguồn phát hành theo **giấy phép MIT** (xem [`LICENSE`](LICENSE)). Trọng số không thuộc phạm vi MIT mà kế thừa giấy phép của mô hình nền: PhoWhisper theo BSD-3-Clause; SeamlessM4T theo CC BY-NC 4.0, chỉ dùng cho mục đích phi thương mại.

@@ -138,3 +138,7 @@ python run_demo.py --mode tts \
 **TTS:** client gửi nhiều fragment `{"type":"text","text":"Xin "}`, `{"type":"text","text":"chào. Hôm nay đẹp trời!"}`. Khi thấy dấu kết câu hoặc văn bản vượt giới hạn, server đưa đoạn đã hoàn chỉnh vào hàng đợi TTS mà **không cần chờ** các fragment sau. Sau khi gửi hết text, client gửi `{"type":"flush"}` để tổng hợp phần còn lại và nhận `{"type":"done"}` khi mọi đoạn hoàn tất. Các đoạn âm thanh được trả về theo đúng thứ tự đầu vào.
 
 Gói audio nhị phân trả từ WebSocket TTS: header 16 byte (`TTS1` [4 byte], `seq`, `sample_rate`, `sample_count` — ba số `uint32` little-endian), tiếp theo là `sample_count` mẫu PCM16. Ví dụ `web/index.html` có mã nhận và phát từng gói liên tiếp.
+
+## 7. Giấy phép
+
+Mã nguồn phát hành theo **giấy phép MIT** (xem [`LICENSE`](LICENSE)). Giấy phép của các thành phần bên thứ ba được liệt kê trong [`THIRD_PARTY.md`](THIRD_PARTY.md).
