@@ -1,0 +1,13 @@
+torch>=2.1
+transformers>=4.46,<4.50
+peft>=0.13
+trl>=0.12,<0.13         # chỉ cần cho DPO
+datasets>=2.20
+accelerate>=1.0
+deepspeed>=0.14         # huấn luyện nhiều GPU (tuỳ chọn)
+flash-attn>=2.5         # attn: flash_attention_2 trên GPU Ampere trở lên (tuỳ chọn)
+bitsandbytes>=0.43      # kbits: 4 hoặc 8, QLoRA (tuỳ chọn)
+sentencepiece>=0.1.99
+protobuf>=3.20
+pyyaml>=6
+pytest>=7

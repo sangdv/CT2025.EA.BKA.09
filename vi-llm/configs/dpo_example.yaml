@@ -1,0 +1,34 @@
+# Căn chỉnh theo ưu tiên (DPO) từ mô hình chat đã gộp. Dữ liệu JSONL:
+# {"prompt": "...", "chosen": "...", "rejected": "..."} hoặc {"messages": [...], "chosen", "rejected"}
+model:
+  base: checkpoints/vi-llama2-7b-chat-260628
+  tokenizer: tokenizer/vi_llama_260615_3
+  dtype: bfloat16
+  attn: flash_attention_2
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+data:
+  train_files: [data/preference/train.jsonl]
+  eval_files: [data/preference/eval.jsonl]
+  max_seq_length: 1024
+  max_prompt_length: 512
+train:
+  output_dir: checkpoints/vi-llama2-7b-chat-dpo-lora
+  beta: 0.1
+  num_train_epochs: 1
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 16
+  learning_rate: 5.0e-6
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.1
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_strategy: steps
+  eval_steps: 100
+  save_steps: 200
+  seed: 73
+  report_to: [tensorboard]

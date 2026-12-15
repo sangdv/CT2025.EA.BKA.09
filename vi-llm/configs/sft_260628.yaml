@@ -1,0 +1,41 @@
+# Tinh chỉnh có giám sát (SFT) cho bản phát hành vi-llama2-7b-chat-260628
+# 16 mẫu/GPU x 18 bước tích luỹ x 4 GPU = 1.152 mẫu mỗi bước
+model:
+  base: checkpoints/vi-llama2-7b-260615          # mô hình CPT đã gộp LoRA
+  tokenizer: tokenizer/vi_llama_260615_3
+  dtype: bfloat16
+  attn: flash_attention_2
+lora:
+  r: 64
+  alpha: 128
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  modules_to_save: [embed_tokens, lm_head]
+data:
+  train_files: [data/sft_260628/train]           # các tệp .jsonl (Alpaca, ShareGPT hoặc messages)
+  eval_files: [data/sft_260628/eval.jsonl]
+  max_seq_length: 768
+  num_proc: 64
+train:
+  output_dir: checkpoints/vi-llama2-7b-chat-260628-lora
+  num_train_epochs: 2
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 16
+  gradient_accumulation_steps: 18
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_strategy: steps
+  eval_steps: 100
+  save_strategy: steps
+  save_steps: 200
+  save_total_limit: 10
+  seed: 73
+  deepspeed: configs/ds_zero2.json
+  ddp_timeout: 30000
+  ddp_find_unused_parameters: false
+  report_to: [tensorboard]

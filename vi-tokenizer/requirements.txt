@@ -1,0 +1,7 @@
+sentencepiece>=0.1.99
+protobuf>=3.20
+datasketch>=1.5
+trafilatura>=1.6      # chỉ cần khi làm sạch dữ liệu HTML
+pyarrow>=12           # chỉ cần khi đọc tệp .parquet
+ijson>=3.2            # chỉ cần khi đọc tệp .json rất lớn
+pytest>=7             # kiểm thử

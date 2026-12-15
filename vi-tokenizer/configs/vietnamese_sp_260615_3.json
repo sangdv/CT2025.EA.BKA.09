@@ -1,0 +1,17 @@
+{
+  "input": ["data/all_dedup_vi.txt"],
+  "model_prefix": "pretrained/vietnamese_sp_260615_3",
+  "model_type": "bpe",
+  "vocab_size": 20000,
+  "character_coverage": 0.9995,
+  "byte_fallback": true,
+  "split_digits": true,
+  "allow_whitespace_only_pieces": true,
+  "normalization_rule_name": "identity",
+  "remove_extra_whitespaces": true,
+  "input_sentence_size": 200000000,
+  "shuffle_input_sentence": true,
+  "max_sentence_length": 999999999,
+  "num_threads": 64,
+  "unk_surface": " \\342\\201\\207 "
+}

@@ -1,0 +1,44 @@
+# Tiền huấn luyện tiếp tục (CPT) cho bản phát hành vi-llama2-7b-260615
+# 4 GPU A100 80GB: 32 mẫu/GPU x 18 bước tích luỹ x 4 GPU = 2.304 chuỗi x 512 token mỗi bước
+model:
+  base: meta-llama/Llama-2-7b-hf
+  tokenizer: tokenizer/vi_llama_260615_3      # 45.449 token (sản phẩm tokenizer của đề tài)
+  dtype: bfloat16
+  attn: flash_attention_2
+  kbits: 16
+  init_new_embeddings: mean
+lora:
+  r: 8
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  modules_to_save: [embed_tokens, lm_head]
+data:
+  train_files: [data/pretrain_260615]          # tệp .txt/.jsonl hoặc thư mục, ≈ 124 GB
+  block_size: 512
+  validation_split: 0.001
+  num_proc: 64
+  cache_dir: cache/pretrain_260615_512
+train:
+  output_dir: checkpoints/vi-llama2-7b-260615-lora
+  num_train_epochs: 1
+  per_device_train_batch_size: 32
+  per_device_eval_batch_size: 32
+  gradient_accumulation_steps: 18
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine_with_min_lr
+  lr_scheduler_kwargs: {min_lr_rate: 0.01}
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  save_strategy: steps
+  save_steps: 200
+  save_total_limit: 5
+  eval_strategy: "no"
+  seed: 73
+  deepspeed: configs/ds_zero2.json
+  ddp_timeout: 30000
+  ddp_find_unused_parameters: false
+  report_to: [tensorboard]
