@@ -35,12 +35,21 @@ Ghi đè cấu hình: `python -m villm sft --config configs/sft_260628.yaml --se
 
 ## Mô hình
 
-| Mô hình | Thẻ phát hành dự kiến | Trạng thái |
+| Mô hình | Tên phiên bản | Tệp trên Google Drive |
 |---|---|---|
-| Mô hình nền, sau CPT | `vi-llama2-7b-260615` | Chưa tải lên |
-| Mô hình chat, sau SFT | `vi-llama2-7b-chat-260628` | Chưa tải lên |
+| Mô hình nền, sau CPT | `vi-llama2-7b-260615` | `vietnamese-llama2-7b.zip` (646,5 MB, dạng adapter) |
+| Mô hình chat, sau SFT | `vi-llama2-7b-chat-260628` | Đang bổ sung |
 
-Nơi phát hành: [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases). Mỗi mô hình khoảng 13,7 GB ở bfloat16. Lệnh `merge` chia trọng số thành các tệp tối đa 2 GB nên vừa giới hạn 2 GiB mỗi tệp của GitHub Releases. Tải toàn bộ tệp của một thẻ vào `checkpoints/<tên mô hình>/` trước khi dùng.
+Nơi lưu mô hình: <https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing>
+
+Mô hình nền được phát hành ở dạng adapter (LoRA, ma trận nhúng và lớp đầu ra). Giải nén vào `checkpoints/vi-llama2-7b-260615-lora/`, sau đó gộp với LLaMA-2 7B để được mô hình hoàn chỉnh (khoảng 13,7 GB ở bfloat16):
+
+```bash
+python -m villm merge --base meta-llama/Llama-2-7b-hf \
+  --adapter checkpoints/vi-llama2-7b-260615-lora --output checkpoints/vi-llama2-7b-260615
+```
+
+Thư mục adapter cần có `tokenizer.model` của tokenizer 45.449 token; nếu thiếu, sao chép các tệp từ `tokenizer/vi_llama_260615_3/` vào trước khi gộp.
 
 ## Dữ liệu
 

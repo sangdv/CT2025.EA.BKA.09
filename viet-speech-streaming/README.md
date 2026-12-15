@@ -9,7 +9,7 @@ Hai dịch vụ ASR và TTS có đầu vào, đầu ra và phiên xử lý riên
 
 Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/viet-speech-streaming>
 
-Mô hình: dùng checkpoint của [`viet-asr`](../viet-asr/README.md) và [`viet-tts`](../viet-tts/README.md), hoặc các checkpoint mặc định ở mục 5.
+Mô hình: dùng checkpoint của [`viet-asr`](../viet-asr/README.md) và [`viet-tts`](../viet-tts/README.md), hoặc các checkpoint mặc định ở mục 5. Các mô hình của đề tài được lưu tại [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing); mô hình Zipformer nằm trong tệp `zipformer-viasr.zip`.
 
 ## 1. Kiến trúc mã nguồn
 

@@ -14,7 +14,10 @@ Tập test: 2.000 câu (6,5 giờ), gồm 14 tập podcast không xuất hiện 
 
 Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/viet-asr>
 
-Mô hình đã tinh chỉnh: [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases), thẻ dự kiến `viet-asr-zipformer` và `viet-asr-phowhisper` (**chưa tải lên**). Giải nén Zipformer vào `models/zipformer-vi/` (gồm `model.pt`, `bpe.model`, `tokens.txt`) để dùng ngay mã trong `infer/`.
+Mô hình đã tinh chỉnh: <https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing>
+
+* Zipformer-vi: `zipformer-viasr.zip` (243,8 MB). Giải nén vào `models/zipformer-vi/` (gồm `model.pt`, `bpe.model`, `tokens.txt`) để dùng ngay mã trong `infer/`.
+* PhoWhisper-small, PhoWhisper-medium: đang bổ sung vào cùng thư mục.
 
 ## 1. Cài đặt
 

@@ -105,14 +105,16 @@ Cách dùng API, Docker và các biến môi trường: xem [`app/README.md`](ap
 
 ## 7. Mô hình
 
-Trọng số được phát hành tại [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases), thẻ dự kiến `vieth-s2t` (**chưa tải lên**). Sau khi tải về, đặt vào đúng thư mục hoặc khai báo biến môi trường:
+Trọng số được lưu tại Google Drive: <https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing>
 
-| Mô hình | Thư mục mặc định | Biến môi trường |
-|---|---|---|
-| PhoWhisper-medium | `whisper_train/outputs_phowhisper_medium_vieth` | `VIETH_MODEL_PHOWHISPER_MEDIUM` |
-| PhoWhisper-small | `whisper_train/outputs_phowhisper_small_vieth` | `VIETH_MODEL_PHOWHISPER_SMALL` |
-| SeamlessM4T-medium | `seamless_train/outputs_seamless_medium_vieth` | `VIETH_MODEL_SEAMLESS_MEDIUM` |
+Sau khi tải về, giải nén vào đúng thư mục hoặc khai báo biến môi trường:
 
-PhoWhisper-medium và SeamlessM4T-medium vượt giới hạn 2 GiB mỗi tệp của Releases khi lưu ở fp32, nên được phát hành ở bf16 (khoảng 1,53 GB và 1,64 GB). SeamlessM4T theo giấy phép CC BY-NC 4.0: chỉ dùng cho mục đích phi thương mại.
+| Mô hình | Tệp trên Google Drive | Thư mục mặc định | Biến môi trường |
+|---|---|---|---|
+| PhoWhisper-medium | `whisper-medium-minor-sttt.zip` (2,64 GB) | `whisper_train/outputs_phowhisper_medium_vieth` | `VIETH_MODEL_PHOWHISPER_MEDIUM` |
+| PhoWhisper-small | Đang bổ sung | `whisper_train/outputs_phowhisper_small_vieth` | `VIETH_MODEL_PHOWHISPER_SMALL` |
+| SeamlessM4T-medium | `seamless-minor-sttt.zip` (2,85 GB) | `seamless_train/outputs_seamless_medium_vieth` | `VIETH_MODEL_SEAMLESS_MEDIUM` |
+
+SeamlessM4T theo giấy phép CC BY-NC 4.0: chỉ dùng cho mục đích phi thương mại.
 
 Kết quả là bản dịch máy, cần người kiểm tra trước khi sử dụng chính thức.

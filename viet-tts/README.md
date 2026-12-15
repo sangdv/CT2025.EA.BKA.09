@@ -6,7 +6,7 @@ VietTTS là bộ mã nguồn huấn luyện và đánh giá mô hình tổng h�
 
 Mã nguồn: <https://github.com/sangdv/CT2025.EA.BKA.09/tree/main/viet-tts>
 
-Checkpoint đã tinh chỉnh: [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases), thẻ dự kiến `viet-tts-zipvoice` (**chưa tải lên**).
+Checkpoint đã tinh chỉnh (đang bổ sung): <https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing>
 
 ## 1. Kiến trúc và quy trình xử lý
 

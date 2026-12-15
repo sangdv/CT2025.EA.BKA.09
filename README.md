@@ -44,35 +44,25 @@ Sau đó làm theo mục Cài đặt trong README của từng thành phần. C�
 
 ## 4. Mô hình
 
-Tokenizer nằm trong kho. Các mô hình lớn được phát hành tại [Releases](https://github.com/sangdv/CT2025.EA.BKA.09/releases), vì GitHub không nhận tệp trên 100 MiB trong kho Git và giới hạn mỗi tệp đính kèm bản phát hành dưới 2 GiB.
+Tokenizer nằm trong kho. Các mô hình lớn được lưu tại thư mục [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing) của đề tài:
 
-| Mô hình | Thành phần | Vị trí hoặc thẻ phát hành | Trạng thái |
+<https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing>
+
+| Mô hình | Thành phần | Vị trí | Trạng thái |
 |---|---|---|---|
 | Tokenizer tiếng Việt, 20.000 token | `vi-tokenizer` | [`vietnamese_sp_260615_3.model`](vi-tokenizer/pretrained/vietnamese_sp_260615_3.model) | Có trong kho |
 | Tokenizer ghép LLaMA-2, 45.449 token | `vi-tokenizer` | [`vi_llama_260615_3`](vi-tokenizer/pretrained/vi_llama_260615_3) | Có trong kho |
-| Mô hình nền tiếng Việt 7B | `vi-llm` | `vi-llama2-7b-260615` | Chưa tải lên |
-| Mô hình chat tiếng Việt 7B | `vi-llm` | `vi-llama2-7b-chat-260628` | Chưa tải lên |
-| ASR Zipformer tinh chỉnh | `viet-asr` | `viet-asr-zipformer` | Chưa tải lên |
-| ASR PhoWhisper-medium, small tinh chỉnh | `viet-asr` | `viet-asr-phowhisper` | Chưa tải lên |
-| TTS ZipVoice tinh chỉnh | `viet-tts` | `viet-tts-zipvoice` | Chưa tải lên |
-| Dịch tiếng nói dân tộc (ba mô hình) | `minor-sttt-training-and-main-app` | `vieth-s2t` | Chưa tải lên |
+| Mô hình nền tiếng Việt 7B | `vi-llm` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing): `vietnamese-llama2-7b.zip` (646,5 MB, dạng adapter) | Đã có |
+| Mô hình chat tiếng Việt 7B | `vi-llm` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing) | Đang bổ sung |
+| ASR Zipformer tinh chỉnh | `viet-asr` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing): `zipformer-viasr.zip` (243,8 MB) | Đã có |
+| ASR PhoWhisper-medium, small tinh chỉnh | `viet-asr` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing) | Đang bổ sung |
+| TTS ZipVoice tinh chỉnh | `viet-tts` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing) | Đang bổ sung |
+| Dịch tiếng nói dân tộc, PhoWhisper-medium | `minor-sttt-training-and-main-app` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing): `whisper-medium-minor-sttt.zip` (2,64 GB) | Đã có |
+| Dịch tiếng nói dân tộc, SeamlessM4T-medium | `minor-sttt-training-and-main-app` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing): `seamless-minor-sttt.zip` (2,85 GB) | Đã có |
+| Dịch tiếng nói dân tộc, PhoWhisper-small | `minor-sttt-training-and-main-app` | [Google Drive](https://drive.google.com/drive/folders/1szPo546KjpBFbpXp64mCgaBh-x0q3N6G?usp=sharing) | Đang bổ sung |
 | Mô hình 0,6B chắt lọc từ Qwen3-4B | Kho riêng [VDistill](https://github.com/anhnda/VDistill) | [`vdistill-0.6b-vi-v1`](https://huggingface.co/anhndbk/vdistill-0.6b-vi-v1) | Có trên Hugging Face |
 
-Mô hình lưu thành một tệp lớn hơn 2 GiB (PhoWhisper-medium 3,06 GB và SeamlessM4T-medium 3,29 GB ở fp32) phải được lưu lại ở bf16 hoặc chia nhỏ trước khi tải lên:
-
-```python
-import torch
-from transformers import WhisperForConditionalGeneration as M   # hoặc SeamlessM4TForSpeechToText
-M.from_pretrained(src, torch_dtype=torch.bfloat16).save_pretrained(dst, max_shard_size="1900MB")
-# sao chép thêm các tệp tokenizer và preprocessor_config.json từ src sang dst
-```
-
-Tải lên một bản phát hành bằng GitHub CLI, thay tên thẻ và thư mục tương ứng:
-
-```bash
-gh release create vi-llama2-7b-260615 checkpoints/vi-llama2-7b-260615/* \
-  --repo sangdv/CT2025.EA.BKA.09 --title "vi-llama2-7b-260615"
-```
+Tải tệp `.zip`, giải nén rồi đặt vào thư mục nêu trong README của thành phần tương ứng.
 
 ## 5. Giấy phép
 
