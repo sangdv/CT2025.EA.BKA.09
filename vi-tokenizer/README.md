@@ -28,7 +28,6 @@ tok = LlamaTokenizer.from_pretrained("pretrained/vi_llama_260615_3/hf")
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests        # đặt LLAMA2_TOKENIZER=<đường dẫn tokenizer.model> để chạy thêm kiểm thử ghép
 ```
 
 ## Quy trình
@@ -78,8 +77,6 @@ Mỗi bước là một lệnh con của `vitok/cli.py`, đọc tệp của bư�
 | `configs/vietnamese_sp_260615_3.json` | Cấu hình huấn luyện của bản phát hành |
 | `scripts/run_pipeline.sh` | Chạy toàn bộ quy trình |
 
-## Kiểm thử và đánh giá
-
-`tests/test_vitok.py` có 8 ca: chuẩn hoá NFC, dấu câu, làm sạch theo nguồn, khử trùng lặp, tính lặp lại của huấn luyện, tokenizer phát hành, tái lập bước ghép và giải mã không mất mát. Ca tái lập bước ghép cần `tokenizer.model` của LLaMA-2; không có tệp này thì kết quả là 7 đạt, 1 bỏ qua.
+## Đánh giá
 
 Lệnh `evaluate` tính số token trên một từ, số ký tự trên một token, tỉ lệ âm tiết được mã hoá bằng một token, tỉ lệ token byte, số UNK, tỉ lệ giải mã đúng và độ nhạy với văn bản NFD.

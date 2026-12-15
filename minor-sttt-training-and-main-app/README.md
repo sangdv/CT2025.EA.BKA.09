@@ -116,10 +116,3 @@ Trọng số được phát hành tại [Releases](https://github.com/sangdv/CT2
 PhoWhisper-medium và SeamlessM4T-medium vượt giới hạn 2 GiB mỗi tệp của Releases khi lưu ở fp32, nên được phát hành ở bf16 (khoảng 1,53 GB và 1,64 GB). SeamlessM4T theo giấy phép CC BY-NC 4.0: chỉ dùng cho mục đích phi thương mại.
 
 Kết quả là bản dịch máy, cần người kiểm tra trước khi sử dụng chính thức.
-
-## 8. Kiểm thử
-
-```bash
-pip install pytest
-python -m pytest -q tests    # 9 ca, chạy trên CPU, không cần trọng số
-```

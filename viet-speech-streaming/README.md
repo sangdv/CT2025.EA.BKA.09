@@ -28,8 +28,7 @@ viet-speech-streaming/
 │   ├── server.py            /ws/asr và /ws/tts
 │   ├── audio.py             PCM16 và WAV
 │   └── config.py            Cấu hình mô hình
-├── web/index.html           Giao diện ASR và TTS
-└── tests/                  Kiểm thử API, luồng dữ liệu và giao thức
+└── web/index.html           Giao diện ASR và TTS
 ```
 
 ## 2. Cài đặt
@@ -139,13 +138,3 @@ python run_demo.py --mode tts \
 **TTS:** client gửi nhiều fragment `{"type":"text","text":"Xin "}`, `{"type":"text","text":"chào. Hôm nay đẹp trời!"}`. Khi thấy dấu kết câu hoặc văn bản vượt giới hạn, server đưa đoạn đã hoàn chỉnh vào hàng đợi TTS mà **không cần chờ** các fragment sau. Sau khi gửi hết text, client gửi `{"type":"flush"}` để tổng hợp phần còn lại và nhận `{"type":"done"}` khi mọi đoạn hoàn tất. Các đoạn âm thanh được trả về theo đúng thứ tự đầu vào.
 
 Gói audio nhị phân trả từ WebSocket TTS: header 16 byte (`TTS1` [4 byte], `seq`, `sample_rate`, `sample_count` — ba số `uint32` little-endian), tiếp theo là `sample_count` mẫu PCM16. Ví dụ `web/index.html` có mã nhận và phát từng gói liên tiếp.
-
-## 7. Kiểm thử
-
-```bash
-pip install -r requirements-dev.txt
-python -m pytest -q
-python -m compileall -q viet_speech run_demo.py run_asr.py run_tts.py
-```
-
-Bộ kiểm thử gồm 18 ca, đều đạt trên CPU. Bộ này sử dụng các mô hình thay thế (mock) để kiểm tra giao thức HTTP/WebSocket, định dạng PCM, phân đoạn văn bản, thứ tự âm thanh và cơ chế khởi tạo dịch vụ. Kiểm thử suy luận với checkpoint thực tế được thực hiện trong môi trường có cài đặt các mô hình tương ứng.

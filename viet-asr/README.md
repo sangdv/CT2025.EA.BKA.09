@@ -116,14 +116,6 @@ mô hình tốt nhất ─> infer/export_zipformer.py ─> infer/inference.py �
 
 Hai họ mô hình dùng chung cách chia tập và cách chấm điểm nên kết quả so sánh được trực tiếp.
 
-Kiểm tra mã suy luận với checkpoint thật bằng `infer/test_inference.py` (cần GPU, dữ liệu và mô hình); kết quả WER, CER, RTF cho chế độ offline và streaming nằm trong `infer/README.md`, mục 7. Các hàm xử lý văn bản, chấm điểm và phân đoạn theo luồng có 17 ca kiểm thử đơn vị, chạy trên CPU, không cần dữ liệu và mô hình:
-
-```bash
-pip install pytest
-python -m pytest -q tests
-```
-
-
 | File | Nội dung |
 |---|---|
 | `pull_data.py` | Tải OpenViSpeech từ Hugging Face |
@@ -138,7 +130,6 @@ python -m pytest -q tests
 | `zipformer_to_results.py` | Chuyển `recogs-*.txt` của icefall sang `results/*.hyp.tsv` |
 | `rescore.py` | Chấm lại và sinh `results/summary.md` |
 | `infer/` | Suy luận, streaming, demo Gradio (xem `infer/README.md`) |
-| `tests/` | Kiểm thử đơn vị |
 
 Thư mục sinh ra khi chạy (đã có trong `.gitignore`): `data/`, `splits/`, `pretrained/`, `exp/`,
 `zipformer_recipe/exp_*/`, `models/`, `results/`, `icefall/`.

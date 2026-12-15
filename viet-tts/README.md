@@ -65,7 +65,6 @@ viet-tts/
 ├── doctor.py                  Kiểm tra môi trường
 ├── run_viettts.sh             Giao diện lệnh theo giai đoạn
 ├── viettts/                   Các module xử lý và huấn luyện
-├── tests/                     Unit tests
 └── examples/                  Ví dụ định dạng dữ liệu
 ```
 
@@ -239,16 +238,13 @@ python eval_viettts.py \
 
 Chương trình tạo tệp WAV và tệp JSON chứa thời lượng, tần số lấy mẫu, biên độ đỉnh và thời gian xử lý. Có thể bỏ `--checkpoint-name` để tự chọn checkpoint theo thứ tự ưu tiên được cài đặt trong `viettts/eval.py`.
 
-## 7. Kiểm thử và chẩn đoán
+## 7. Kiểm tra môi trường
 
 ```bash
-python -m pytest -q
-python -m compileall -q viettts
-bash -n run_viettts.sh
 python doctor.py
 ```
 
-Bộ kiểm thử trong `tests/` gồm 17 ca, đều đạt và không cần GPU, kiểm tra các thao tác xử lý dữ liệu, phân chia tập, tạo câu lệnh huấn luyện, lựa chọn checkpoint và định dạng đầu ra. `eval_viettts.py` chỉ xác nhận WAV hợp lệ; chất lượng giọng cần đánh giá riêng, ví dụ MOS hoặc WER qua một mô hình ASR.
+Lệnh này báo phiên bản Python, các thư viện cần thiết, trạng thái CUDA và mã nguồn ZipVoice.
 
 ## 8. Công nghệ và tài liệu tham khảo
 

@@ -62,11 +62,6 @@ model = AutoModelForCausalLM.from_pretrained("checkpoints/vi-llama2-7b-chat-2606
 print(chat(model, tok, [{"role": "user", "content": "Giới thiệu về Đại học Bách khoa Hà Nội."}]))
 ```
 
-## Kiểm thử
-
-```bash
-pip install -r requirements.txt
-python -m pytest -q tests    # 10 ca, chạy trên CPU với mô hình LLaMA tí hon khởi tạo ngẫu nhiên
-```
+## Giấy phép
 
 Mô hình chứa trọng số và từ vựng LLaMA-2 nên khi phân phối cần tuân theo Llama 2 Community License.

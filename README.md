@@ -40,7 +40,7 @@ cd CT2025.EA.BKA.09/vi-tokenizer      # hoặc thành phần khác
 python -m venv .venv && source .venv/bin/activate
 ```
 
-Sau đó làm theo mục Cài đặt trong README của từng thành phần. Cần GPU NVIDIA để huấn luyện; các bộ kiểm thử đơn vị chạy được trên CPU.
+Sau đó làm theo mục Cài đặt trong README của từng thành phần. Cần GPU NVIDIA để huấn luyện.
 
 ## 4. Mô hình
 
@@ -74,22 +74,7 @@ gh release create vi-llama2-7b-260615 checkpoints/vi-llama2-7b-260615/* \
   --repo sangdv/CT2025.EA.BKA.09 --title "vi-llama2-7b-260615"
 ```
 
-## 5. Kiểm thử
-
-Chạy `python -m pytest -q tests` trong từng thư mục. Kết quả ngày 16/12/2026, Python 3.13, chỉ dùng CPU:
-
-| Thành phần | Kết quả | Phạm vi |
-|---|---|---|
-| `vi-tokenizer` | 7 đạt, 1 bỏ qua | Chuẩn hoá, làm sạch, khử trùng lặp, huấn luyện, tokenizer phát hành |
-| `vi-llm` | 10 đạt | Mã hoá hội thoại, quy trình CPT, SFT, gộp LoRA, DPO trên mô hình tí hon |
-| `viet-tts` | 17 đạt | Dữ liệu, chia tập, sinh lệnh huấn luyện, chọn checkpoint |
-| `viet-asr` | 17 đạt | Đọc số, chuẩn hoá nhãn, dấu thanh, WER/CER, phân đoạn khi nhận dạng theo luồng |
-| `viet-speech-streaming` | 18 đạt | HTTP, WebSocket, PCM, tách câu (dùng mô hình giả lập) |
-| `minor-sttt-training-and-main-app` | 9 đạt | Chuẩn hoá văn bản, phân đoạn audio, phụ đề, quản lý mô hình (dùng mô hình giả lập) |
-
-Ca bị bỏ qua cần tệp `tokenizer.model` gốc của LLaMA-2. Đánh giá chất lượng trên tập test (`viet-asr/rescore.py`, `viet-asr/infer/test_inference.py`, `minor-sttt-training-and-main-app/vieth_eval.py`) cần GPU, dữ liệu và checkpoint.
-
-## 6. Giấy phép
+## 5. Giấy phép
 
 `viet-asr`, `viet-tts` và `viet-speech-streaming` có tệp `LICENSE` riêng. Trọng số và dữ liệu bên thứ ba giữ giấy phép gốc, trong đó cần lưu ý:
 
