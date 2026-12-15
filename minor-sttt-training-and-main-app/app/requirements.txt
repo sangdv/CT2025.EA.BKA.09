@@ -1,0 +1,10 @@
+torch>=2.1
+transformers>=4.45
+sentencepiece
+protobuf
+gradio>=4.40
+numpy
+soundfile
+librosa
+# tuỳ chọn: VAD chính xác hơn cho audio dài (mô hình nhỏ ~2 MB đi kèm gói, chạy offline)
+silero-vad

@@ -1,0 +1,14 @@
+# dữ liệu, checkpoint, kết quả sinh ra khi chạy
+data/
+splits/
+pretrained/
+exp/
+models/
+zipformer_recipe/exp_*/
+results/
+logs/
+tb/
+wandb/
+icefall/
+__pycache__/
+*.pyc

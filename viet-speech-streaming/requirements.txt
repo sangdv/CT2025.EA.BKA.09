@@ -1,0 +1,25 @@
+# Install torch and torchaudio for your CUDA/CPU environment before these dependencies.
+--find-links https://k2-fsa.github.io/icefall/piper_phonemize.html
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+pydantic>=2,<3
+numpy>=1.24,<3
+soundfile>=0.12,<1
+librosa>=0.10,<1
+lhotse>=1.30,<2
+lilcom
+transformers>=4.46,<5
+sentencepiece
+huggingface_hub>=0.25,<1.0
+safetensors
+vocos
+piper_phonemize
+jieba
+pypinyin
+cn2an
+inflect
+pydub
+pyyaml
+scipy>=1.11,<2
+setuptools<81
+tensorboard

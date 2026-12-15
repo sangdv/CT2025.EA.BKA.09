@@ -1,0 +1,4 @@
+# Illustrative 3-column TSV only; do not train directly on these nonexistent files.
+# id<TAB>text<TAB>/absolute/path/to/wav
+sample1	Xin chào, đây là câu thử nghiệm.	/absolute/path/audio1.wav
+sample2	Chúng tôi đang kiểm tra quá trình tổng hợp giọng nói.	/absolute/path/audio2.wav

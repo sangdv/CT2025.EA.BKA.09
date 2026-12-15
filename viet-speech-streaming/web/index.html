@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>VietSpeech · Streaming ASR và TTS</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#19283c;background:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;padding:32px 16px}.wrap{max-width:1080px;margin:auto}
+h1{font-size:29px;letter-spacing:-.035em;margin:6px 0 8px}h2{font-size:19px;margin:0 0 8px}p{font-size:13px;line-height:1.65;color:#5a6c7e}
+.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:800;color:#2b61b3}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
+.status{font-size:12px;color:#60738b}.error{color:#b43535}.pill{border:1px solid #dfe6ef;background:white;padding:10px 14px;border-radius:100px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:820px){.layout{grid-template-columns:1fr}.top{display:block}.pill{display:inline-block;margin-top:10px}}
+.card{background:white;border:1px solid #e1e8f2;border-radius:14px;padding:23px;box-shadow:0 3px 13px #17283a08}
+.kicker{display:inline-block;font-size:11px;color:#4d6582;background:#eff4fc;padding:5px 9px;border-radius:6px;font-weight:700;margin-bottom:9px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}button{border:0;border-radius:8px;padding:11px 16px;background:#245dd5;color:white;font-size:13px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#eaf1fb;color:#29507f}
+.out{background:#f8faff;border:1px solid #e2eaf4;border-radius:9px;padding:13px;min-height:112px;line-height:1.8;white-space:pre-wrap;font-size:14px}.partial{color:#6a84ad;font-style:italic}.muted{color:#8997a8}
+textarea{width:100%;min-height:135px;resize:vertical;font:inherit;font-size:14px;line-height:1.6;padding:12px;border:1px solid #d5e0ec;border-radius:8px}
+.event{font-size:12px;padding:7px 0;border-bottom:1px solid #e9edf3;color:#526477}.list{margin-top:12px;max-height:190px;overflow:auto}.help{font-size:12px;color:#76879a}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="eyebrow">VIETSPEECH · STREAMING INFERENCE</div><h1>Streaming ASR và Streaming TTS tiếng Việt</h1>
+<p>Hai tác vụ suy luận độc lập. ASR nhận âm thanh và trả văn bản; TTS nhận văn bản và tổng hợp âm thanh theo từng đoạn.</p></div>
+<div id="serverStatus" class="pill status">Đang kiểm tra máy chủ...</div></header>
+<div class="layout">
+<section class="card" id="asrCard"><span class="kicker">ASR · AUDIO → TEXT</span><h2>Nhận dạng trực tiếp</h2>
+<p>Nhận âm thanh từ micro theo luồng. Kết quả tạm thời cập nhật trong khi nói; khi phát hiện khoảng lặng, văn bản được chốt. Không gửi văn bản sang TTS.</p>
+<div class="actions"><button id="micStart">Bắt đầu micro</button><button class="secondary" id="micStop" disabled>Chốt và dừng</button><span class="status" id="micStatus">Chưa kết nối</span></div>
+<div id="transcript" class="out"><span class="muted">Văn bản ASR hiển thị tại đây.</span></div>
+<div id="asrLog" class="list"></div></section>
+<section class="card" id="ttsCard"><span class="kicker">TTS · TEXT → AUDIO</span><h2>Tổng hợp tiếng nói theo luồng</h2>
+<p>Nhập văn bản tiếng Việt. Văn bản được chia tại dấu câu hoặc giới hạn độ dài; mỗi đoạn được tổng hợp và phát ngay khi sẵn sàng, theo đúng thứ tự. Không cần micro.</p>
+<textarea id="ttsText">Xin chào! Đây là hệ thống tổng hợp tiếng nói tiếng Việt. Các câu được phát tuần tự khi mô hình hoàn tất từng đoạn. Bạn có thể thay nội dung này bằng văn bản bất kỳ.</textarea>
+<div class="actions"><button id="ttsStart">Bắt đầu TTS streaming</button><button class="secondary" id="ttsDownload">Tải WAV toàn văn</button></div>
+<div class="status" id="ttsStatus">Sẵn sàng</div><div id="ttsLog" class="list"></div>
+</section></div>
+<p class="help">Streaming theo đoạn: Zipformer/Whisper nhận dạng lại đoạn âm thanh đang nghe; ZipVoice tổng hợp từng đoạn văn bản hoàn chỉnh. Micro trên trình duyệt cần localhost hoặc HTTPS.</p>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const wsUrl=path=>(location.protocol==='https:'?'wss://':'ws://')+location.host+path;
+function append(id,value){const el=document.createElement('div');el.className='event';el.textContent=value;$(id).appendChild(el);$(id).scrollTop=$(id).scrollHeight}
+function mark(id,text,err=false){$(id).textContent=text;$(id).classList.toggle('error',err)}
+let asrSocket=null,micStream=null,micContext=null,micSource=null,micNode=null,finals=[],partial='';
+function renderAsr(){const list=finals.map(x=>'['+x.start.toFixed(1)+'s] '+x.text).join('\n');$('transcript').textContent=list+(partial?'\n… '+partial:'')||'Đang nghe...'}
+function pcm16(samples,sr){
+  const step=sr/16000;const n=Math.floor(samples.length/step);
+  const out=new Int16Array(n);
+  for(let i=0;i<n;i++){const start=Math.floor(i*step),end=Math.min(samples.length,Math.max(start+1,Math.floor((i+1)*step)));
+    let v=0;for(let k=start;k<end;k++)v+=samples[k];v/=end-start;
+    out[i]=Math.round(Math.max(-1,Math.min(1,v))*32767);
+  }
+  return out;
+}
+function stopMicHardware(){try{micNode?.disconnect();micSource?.disconnect()}catch(_){}micStream?.getTracks().forEach(x=>x.stop());micContext?.close().catch(()=>{});micStream=micNode=micSource=micContext=null;$('micStart').disabled=false;$('micStop').disabled=true}
+async function startMic(){
+  $('micStart').disabled=true;finals=[];partial='';renderAsr();
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    micContext=new (window.AudioContext||window.webkitAudioContext)();await micContext.resume();
+    asrSocket=new WebSocket(wsUrl('/ws/asr'));
+    asrSocket.onmessage=e=>{if(typeof e.data!=='string')return;const m=JSON.parse(e.data);
+      if(m.type==='ready')mark('micStatus','Đang nghe');
+      else if(m.type==='asr_partial'){partial=m.text;renderAsr()}
+      else if(m.type==='asr_final'){finals.push({start:m.start,text:m.text});partial='';renderAsr()}
+      else if(m.type==='done'){mark('micStatus','Đã hoàn tất');asrSocket.close()}
+      else if(m.type==='error')mark('micStatus',m.message,true);
+    };
+    asrSocket.onerror=()=>mark('micStatus','Không kết nối được ASR',true);
+    asrSocket.onclose=()=>{stopMicHardware();mark('micStatus','Đã ngắt')};
+    await new Promise((ok,fail)=>{asrSocket.addEventListener('open',ok,{once:true});asrSocket.addEventListener('error',fail,{once:true})});
+    micSource=micContext.createMediaStreamSource(micStream);
+    micNode=micContext.createScriptProcessor(4096,1,1);
+    micNode.onaudioprocess=e=>{if(asrSocket?.readyState!==WebSocket.OPEN)return;const samples=pcm16(e.inputBuffer.getChannelData(0),micContext.sampleRate);if(samples.length)asrSocket.send(samples.buffer)};
+    micSource.connect(micNode);micNode.connect(micContext.destination);
+    $('micStop').disabled=false;mark('micStatus','Đang thu âm');
+  }catch(err){stopMicHardware();mark('micStatus',err.message,true)}
+}
+$('micStart').onclick=startMic;
+$('micStop').onclick=()=>{stopMicHardware();mark('micStatus','Đang chốt kết quả...');if(asrSocket?.readyState===WebSocket.OPEN)asrSocket.send(JSON.stringify({type:'stop'}))};
+let ttsSocket=null,playContext=null,nextPlayTime=0;
+async function playTtsPacket(data){
+  const view=new DataView(data);if(view.byteLength<16)throw new Error('Invalid audio frame');
+  const magic=String.fromCharCode(...new Uint8Array(data,0,4));if(magic!=='TTS1')throw new Error('Invalid audio marker');
+  const seq=view.getUint32(4,true),rate=view.getUint32(8,true),size=view.getUint32(12,true);
+  if(16+size*2!==view.byteLength||!rate)throw new Error('Invalid audio length');
+  if(!playContext)playContext=new (window.AudioContext||window.webkitAudioContext)();await playContext.resume();
+  const buffer=playContext.createBuffer(1,size,rate),pcm=buffer.getChannelData(0);
+  for(let i=0;i<size;i++)pcm[i]=view.getInt16(16+i*2,true)/32768;
+  const source=playContext.createBufferSource();source.buffer=buffer;source.connect(playContext.destination);
+  nextPlayTime=Math.max(nextPlayTime,playContext.currentTime+.025);source.start(nextPlayTime);nextPlayTime+=buffer.duration;
+  append('ttsLog','Đã phát đoạn '+seq+' ('+buffer.duration.toFixed(1)+' s)');
+}
+$('ttsStart').onclick=async()=>{
+  const text=$('ttsText').value.trim();if(!text)return;
+  $('ttsStart').disabled=true;$('ttsLog').replaceChildren();mark('ttsStatus','Đang kết nối TTS...');
+  if(ttsSocket)ttsSocket.close();ttsSocket=new WebSocket(wsUrl('/ws/tts'));ttsSocket.binaryType='arraybuffer';
+  ttsSocket.onopen=()=>{
+    // JSON frames also support incremental text from a live text generator.
+    for(let i=0;i<text.length;i+=500)ttsSocket.send(JSON.stringify({type:'text',text:text.slice(i,i+500)}));
+    ttsSocket.send(JSON.stringify({type:'flush'}));mark('ttsStatus','Đang tổng hợp theo đoạn...');
+  };
+  ttsSocket.onmessage=e=>{
+    if(typeof e.data!=='string'){playTtsPacket(e.data).catch(err=>mark('ttsStatus',err.message,true));return}
+    const m=JSON.parse(e.data);
+    if(m.type==='tts_segment')append('ttsLog','Đoạn '+m.seq+': '+m.text);
+    else if(m.type==='done'){mark('ttsStatus','Đã tổng hợp '+m.segments+' đoạn');$('ttsStart').disabled=false;ttsSocket.close()}
+    else if(m.type==='error'){mark('ttsStatus','Lỗi: '+m.message,true);$('ttsStart').disabled=false}
+  };
+  ttsSocket.onerror=()=>{mark('ttsStatus','Lỗi WebSocket TTS',true);$('ttsStart').disabled=false};
+  ttsSocket.onclose=()=>{$('ttsStart').disabled=false};
+};
+$('ttsDownload').onclick=async()=>{
+  const text=$('ttsText').value.trim();if(!text)return;
+  $('ttsDownload').disabled=true;mark('ttsStatus','Đang tạo WAV...');
+  try{const res=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(!res.ok){const j=await res.json();throw new Error(j.detail||res.statusText)}
+  const url=URL.createObjectURL(await res.blob()),a=document.createElement('a');a.href=url;a.download='viettts.wav';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);mark('ttsStatus','Đã tạo WAV')}
+  catch(err){mark('ttsStatus',err.message,true)}finally{$('ttsDownload').disabled=false}
+};
+fetch('/api/health').then(x=>x.json()).then(x=>{mark('serverStatus',x.ok?'Máy chủ sẵn sàng':'Máy chủ lỗi');
+  if(!x.asr_enabled){$('micStart').disabled=true;mark('micStatus','ASR chưa bật')}
+  if(!x.tts_enabled){$('ttsStart').disabled=true;$('ttsDownload').disabled=true;mark('ttsStatus','TTS chưa bật')}
+}).catch(()=>mark('serverStatus','Không kết nối được máy chủ',true));
+})();
+</script>
+</body></html>

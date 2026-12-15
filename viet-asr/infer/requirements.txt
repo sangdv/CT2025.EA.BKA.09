@@ -1,0 +1,2 @@
+# Thêm cho infer/ (ngoài requirements.txt ở thư mục gốc)
+gradio>=6.17  # giữ huggingface_hub<1.0 cho transformers 4.57
